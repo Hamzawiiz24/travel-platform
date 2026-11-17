@@ -1,4 +1,4 @@
-import { FilterQuery, Model } from 'mongoose';
+import { Model } from 'mongoose';
 
 export interface Paginated<T> {
   items: T[];
@@ -9,9 +9,9 @@ export interface Paginated<T> {
 }
 
 // Usage: return paginate(this.postModel, { status: 'published' }, query);
-export async function paginate<T>(
-  model: Model<T>,
-  filter: FilterQuery<T>,
+export async function paginate(
+  model: Model<any>,
+  filter: Record<string, any>,
   options: { page?: number; limit?: number; sort?: any; populate?: any },
 ): Promise<Paginated<any>> {
   const page = options.page ?? 1;
