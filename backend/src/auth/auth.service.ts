@@ -156,6 +156,7 @@ export class AuthService {
       throw new BadRequestException('New password must be different from the current one');
     }
     user.passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS);
+    user.mustChangePassword = false; // ACC-07a / ACC-13: temporary password replaced
     await user.save();
     return { message: 'Password changed successfully' };
   }
