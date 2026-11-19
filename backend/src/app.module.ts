@@ -1,9 +1,10 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AdminModule } from './admin/admin.module';
 import { AirlinesModule } from './airlines/airlines.module';
+import { FlightsModule } from './flights/flights.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
@@ -32,6 +33,8 @@ import { UsersModule } from './users/users.module';
     AdminModule,
     // Team members add their modules BELOW this line (one line each)
     AirlinesModule,
+    FlightsModule,
   ],
 })
 export class AppModule {}
+
