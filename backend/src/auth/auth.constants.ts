@@ -1,4 +1,5 @@
 export const COOKIE_NAME = 'access_token';
+export const REFRESH_COOKIE_NAME = 'refresh_token';
 export const BCRYPT_ROUNDS = 10;
 
 // Password rules - TODO: confirm with Excel ACC-01
@@ -10,3 +11,8 @@ export const PASSWORD_RULE_MESSAGE =
 // Failed-login lockout - TODO: confirm with Excel ACC-05
 export const MAX_FAILED_LOGINS = 5;
 export const LOCK_MINUTES = 15;
+
+// ACC-06 / ACC-19: access token + refresh token; 30 minutes without activity ends the session
+export const ACCESS_TOKEN_SECONDS = 30 * 60;
+export const REFRESH_TOKEN_DAYS = 7;
+export const SESSION_IDLE_MINUTES = 30;

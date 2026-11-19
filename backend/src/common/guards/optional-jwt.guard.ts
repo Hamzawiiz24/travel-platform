@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User, UserDocument } from '../../users/schemas/user.schema';
 import { AccountStatus } from '../enums/role.enum';
+import { SESSION_IDLE_MINUTES } from '../../auth/auth.constants';
 import { JwtPayload } from '../interfaces/jwt-payload.interface';
 
 // For PUBLIC endpoints that behave differently when someone is logged in
@@ -25,7 +26,8 @@ export class OptionalJwtGuard implements CanActivate {
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
       const user = await this.userModel.findById(payload.sub);
-      if (user && user.status === AccountStatus.ACTIVE) {
+      const idle = !user?.lastActivityAt || Date.now() - user.lastActivityAt.getTime() > SESSION_IDLE_MINUTES * 60000;
+      if (user && user.status === AccountStatus.ACTIVE && user.refreshTokenHash && !idle) {
         request.user = user;
       }
     } catch {
