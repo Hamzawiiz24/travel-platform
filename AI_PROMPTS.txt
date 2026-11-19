@@ -1,2 +1,40 @@
 AI Prompt Log - Travel Planning and Booking Platform (Software Project I, Winter 2026)
 Each member appends entries at the BOTTOM of this file.
+
+================================================
+Date: 2026-11-19
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: ACC-01, ACC-04, ACC-05, ACC-06, ACC-08, ACC-09, ACC-12, ACC-19
+Prompt:
+Asked for step-by-step implementation of register, login (httpOnly cookie + failed-login lockout),
+logout, me, change password and my-profile endpoints in NestJS, then asked to compare our code
+with the official requirements sheet and fix the gaps (refresh token, 30-minute inactivity,
+terms consent, phone number, deactivation check).
+How the output was used:
+Used the generated code as a base. Tested every endpoint in Swagger. Changed the password rule to
+match ACC-01 (letter + digit), adjusted the cookie and session design to ACC-06/ACC-19, and kept
+the auth constants in one file so the rules are easy to change.
+================================================
+Date: 2026-11-19
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: ACC-07a, ACC-13, ACC-14, ACC-15, ACC-16, ACC-17, ACC-18, GEN-07
+Prompt:
+Asked how to seed the admin account and implement the admin endpoints (create moderators,
+list/suspend/reactivate accounts, admin password reset, deactivate providers, list all bookings,
+audit logs) with role-based guards.
+How the output was used:
+Used the code as a base. Fixed a merge-order problem where AdminModule was not registered in
+app.module.ts. Tested all admin routes in Swagger with a test hotel created in Compass.
+================================================
+Date: 2026-11-19
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: ACC-05, ACC-06, ACC-07a, ACC-16
+Prompt:
+Asked for Jest unit tests for AuthService, JwtAuthGuard and RolesGuard using mocks.
+How the output was used:
+The tests found a real bug: changing a temporary password did not clear the mustChangePassword
+flag. Fixed it in AuthService and kept the tests.
+================================================

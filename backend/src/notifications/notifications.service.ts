@@ -20,6 +20,19 @@ export class NotificationsService {
     return paginate(this.notificationModel, { user: userId }, query);
   }
 
+  // GEN-01: unread count
+  async unreadCount(userId: Types.ObjectId) {
+    const unread = await this.notificationModel.countDocuments({ user: userId, read: false });
+    return { unread };
+  }
+
+  // GEN-01: mark all as read
+  async markAllAsRead(userId: Types.ObjectId) {
+    const result = await this.notificationModel.updateMany({ user: userId, read: false }, { read: true });
+    return { updated: result.modifiedCount };
+  }
+
+  // GEN-01: mark one as read
   async markAsRead(id: string, userId: Types.ObjectId) {
     const notification = await this.notificationModel.findOneAndUpdate(
       { _id: id, user: userId }, // ownership: only MY notification

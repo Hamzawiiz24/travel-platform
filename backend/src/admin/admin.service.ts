@@ -68,6 +68,7 @@ export class AdminService {
       passwordHash: await bcrypt.hash(dto.password, BCRYPT_ROUNDS),
       role: dto.providerType === 'airline' ? Role.AIRLINE_MODERATOR : Role.HOTEL_MODERATOR,
       assignedProvider: { type: dto.providerType, id: providerId },
+      mustChangePassword: true, // ACC-13: must change the temporary password on first login
     });
 
     await this.audit.log(admin._id, 'MODERATOR_CREATED', 'user', moderator._id, {
@@ -132,6 +133,9 @@ export class AdminService {
     const user = await this.findAccountOrFail(id);
 
     user.passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS);
+    user.mustChangePassword = true; // ACC-07a: must set a new password at next login
+    user.refreshTokenHash = null; // log the user out everywhere
+    user.refreshTokenExpiresAt = null;
     user.failedLoginAttempts = 0;
     user.lockUntil = null;
     await user.save();

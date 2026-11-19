@@ -29,6 +29,8 @@ const UserPreferencesSchema = SchemaFactory.createForClass(UserPreferences);
     // never send the password hash to the client
     transform: (_doc: any, ret: any) => {
       delete ret.passwordHash;
+      delete ret.refreshTokenHash;
+      delete ret.refreshTokenExpiresAt;
       delete ret.__v;
       return ret;
     },
@@ -44,6 +46,14 @@ export class User {
   @Prop({ required: true, trim: true })
   name!: string;
 
+  // ACC-09: optional phone number
+  @Prop({ trim: true })
+  phone?: string;
+
+  // ACC-01: when the user accepted the terms and privacy policy
+  @Prop({ type: Date, default: null })
+  termsAcceptedAt?: Date | null;
+
   @Prop({ type: String, enum: Role, default: Role.USER })
   role!: Role;
 
@@ -58,6 +68,20 @@ export class User {
 
   @Prop({ type: Date, default: null })
   lockUntil!: Date | null;
+
+  // ACC-07a / ACC-13: a temporary password set by an admin must be changed at next login
+  @Prop({ default: false })
+  mustChangePassword!: boolean;
+
+  // ACC-06 / ACC-19: refresh token (only its SHA-256 hash is stored) + inactivity tracking
+  @Prop({ type: String, default: null })
+  refreshTokenHash!: string | null;
+
+  @Prop({ type: Date, default: null })
+  refreshTokenExpiresAt!: Date | null;
+
+  @Prop({ type: Date, default: null })
+  lastActivityAt!: Date | null;
 
   @Prop({ type: UserPreferencesSchema, default: () => ({}) })
   preferences!: UserPreferences;

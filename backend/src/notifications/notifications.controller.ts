@@ -19,6 +19,18 @@ export class NotificationsController {
     return this.notificationsService.findMine(user._id, query);
   }
 
+  @Get('unread-count')
+  @ApiOperation({ summary: 'GEN-01 Number of my unread notifications' })
+  unreadCount(@CurrentUser() user: UserDocument) {
+    return this.notificationsService.unreadCount(user._id);
+  }
+
+  @Patch('read-all')
+  @ApiOperation({ summary: 'GEN-01 Mark all my notifications as read' })
+  markAllAsRead(@CurrentUser() user: UserDocument) {
+    return this.notificationsService.markAllAsRead(user._id);
+  }
+
   @Patch(':id/read')
   @ApiOperation({ summary: 'Mark one of my notifications as read' })
   markAsRead(@Param('id') id: string, @CurrentUser() user: UserDocument) {
