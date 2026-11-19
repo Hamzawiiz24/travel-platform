@@ -39,6 +39,7 @@ export class AuthService {
       name: dto.name.trim(),
       passwordHash,
       role: Role.USER, // always "user" - nobody can register as admin/moderator
+      termsAcceptedAt: new Date(), // ACC-01: consent is mandatory (checked in RegisterDto)
     });
     return user; // toJSON in the schema hides passwordHash
   }

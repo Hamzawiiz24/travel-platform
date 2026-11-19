@@ -15,7 +15,7 @@ export async function paginate(
   options: { page?: number; limit?: number; sort?: any; populate?: any },
 ): Promise<Paginated<any>> {
   const page = options.page ?? 1;
-  const limit = options.limit ?? 20;
+  const limit = options.limit ?? 10;
   const sort = options.sort ?? '-createdAt';
 
   let query: any = model.find(filter).sort(sort).skip((page - 1) * limit).limit(limit);

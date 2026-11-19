@@ -44,6 +44,14 @@ export class User {
   @Prop({ required: true, trim: true })
   name!: string;
 
+  // ACC-09: optional phone number
+  @Prop({ trim: true })
+  phone?: string;
+
+  // ACC-01: when the user accepted the terms and privacy policy
+  @Prop({ type: Date, default: null })
+  termsAcceptedAt?: Date | null;
+
   @Prop({ type: String, enum: Role, default: Role.USER })
   role!: Role;
 

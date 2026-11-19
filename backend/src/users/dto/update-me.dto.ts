@@ -11,6 +11,11 @@ export class UpdateMeDto {
   @MaxLength(100)
   name?: string;
 
+  @ApiPropertyOptional({ example: '+201001234567' })
+  @IsOptional()
+  @Matches(/^\+?[0-9]{7,15}$/, { message: 'phone must be 7-15 digits, optionally starting with +' })
+  phone?: string;
+
   @ApiPropertyOptional({ example: 'EUR', description: '3-letter currency code for displaying prices' })
   @IsOptional()
   @Matches(/^[A-Za-z]{3}$/, { message: 'currency must be a 3-letter code like USD' })
