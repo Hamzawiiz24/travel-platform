@@ -1,28 +1,29 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
-// ---------- Embedded: baggage rules (FLT-08) ----------
-// TODO: confirm defaults with Excel FLT-08
+// ---------- Embedded: extra baggage rules (FLT-08) ----------
+// Free bag count and max kg per bag are defined per CABIN (FLT-04),
+// so they live on the flight's cabins, not here.
 @Schema({ _id: false })
 export class BaggagePolicy {
-  @Prop({ default: 1, min: 0 })
-  freeCheckedBags!: number;
-
-  @Prop({ default: 23, min: 0 })
-  maxWeightKg!: number;
-
+  // Price per extra bag, in the platform currency (PAY-04).
+  // 0 = not configured yet (the DTO requires > 0 when the moderator sets it).
   @Prop({ default: 0, min: 0 })
   extraBagPrice!: number;
+
+  // 0 = extra bags not allowed
+  @Prop({ default: 0, min: 0 })
+  maxExtraBagsPerPassenger!: number;
 }
 export const BaggagePolicySchema = SchemaFactory.createForClass(BaggagePolicy);
 
 // ---------- Embedded: one refund tier (FLT-09) ----------
-// e.g. { hoursBeforeDeparture: 48, refundPercent: 80 }
-// = "cancel 48+ hours before departure -> get 80% back"
+// e.g. { daysBeforeDeparture: 7, refundPercent: 80 }
+// = "cancel 7 or more days before departure -> 80% back"
 @Schema({ _id: false })
 export class CancellationTier {
   @Prop({ required: true, min: 0 })
-  hoursBeforeDeparture!: number;
+  daysBeforeDeparture!: number;
 
   @Prop({ required: true, min: 0, max: 100 })
   refundPercent!: number;
@@ -31,14 +32,11 @@ export const CancellationTierSchema =
   SchemaFactory.createForClass(CancellationTier);
 
 // ---------- Embedded: cancellation policy (FLT-09) ----------
-// TODO: confirm tiers and fee with Excel FLT-09
+// No tiers = 0% refund (Excel FLT-09: "if no tier applies, the refund is 0%")
 @Schema({ _id: false })
 export class CancellationPolicy {
   @Prop({ type: [CancellationTierSchema], default: [] })
   tiers!: CancellationTier[];
-
-  @Prop({ default: 0, min: 0 })
-  cancellationFee!: number;
 }
 export const CancellationPolicySchema =
   SchemaFactory.createForClass(CancellationPolicy);

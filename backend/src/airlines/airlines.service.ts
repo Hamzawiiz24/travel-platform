@@ -78,13 +78,13 @@ export class AirlinesService {
   }
 
   // PUT /api/airlines/:id/cancellation-policy (FLT-09)
+    // PUT /api/airlines/:id/cancellation-policy (FLT-09)
   async setCancellationPolicy(id: string, dto: CancellationPolicyDto, user: UserDocument): Promise<AirlineDocument> {
     const airline = await this.findById(id);
     this.assertOwnsAirline(user, airline._id);
     airline.cancellationPolicy = {
-      // Store tiers from most hours to fewest, so finding the right tier later is simple
-      tiers: [...dto.tiers].sort((a, b) => b.hoursBeforeDeparture - a.hoursBeforeDeparture),
-      cancellationFee: dto.cancellationFee,
+      // Highest threshold first, so finding the right tier later is simple
+      tiers: [...dto.tiers].sort((a, b) => b.daysBeforeDeparture - a.daysBeforeDeparture),
     };
     return airline.save();
   }
