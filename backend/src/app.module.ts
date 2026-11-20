@@ -1,4 +1,5 @@
-﻿import { Module } from '@nestjs/common';
+import { HotelsModule } from './hotels/hotels.module';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -20,6 +21,7 @@ import { ItinerariesModule } from './itineraries/itineraries.module';
 
 @Module({
   imports: [
+    HotelsModule,
     ConfigModule.forRoot({ isGlobal: true }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
