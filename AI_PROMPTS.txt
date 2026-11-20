@@ -132,3 +132,13 @@ How the output was used:
 Ran them: all pass (44 tests including teammates'). The README documents the
 endpoints, design decisions, my Swagger results and known gaps.
 ================================================
+================================================
+Date: 2026-11-20
+Student: <your name>
+Tool: Claude (claude.ai)
+Related Requirement: GEN-08
+Prompt:
+(summary) Asked Claude to implement Part 3 Step 1 (shared uploads module) using the leader's Part 3 spec and the Excel sheet: Multer disk storage into ./uploads, random file names, image type filter, 5 MB limit, UploadsService.saveImage/deleteImage, exported UploadsModule, Swagger multipart documentation, Jest tests and a module README.
+How the output was used:
+Kept the generated files after reviewing them. Changed the leader's allowed types to JPG/PNG only (no webp) to follow Excel GEN-08. Added a file-signature (magic number) check and a safe-id check against path traversal. Verified with npm run build (no errors) and npm test -- uploads (7/7 passed).
+================================================
