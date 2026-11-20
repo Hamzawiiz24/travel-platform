@@ -154,7 +154,7 @@ Reviewed and kept the generated files. Where Part 3 and Excel differed, followed
 ================================================
 ================================================
 Date: 2026-11-20
-Student: <your name>
+Student: Eyad Elmoataz
 Tool: Claude (claude.ai)
 Related Requirement: HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, PAY-01, PAY-02, PAY-03
 Prompt:
@@ -162,3 +162,15 @@ Prompt:
 How the output was used:
 Reviewed and kept the files. Followed Excel for adults/children per room, at least one adult, 10-minute hold and the refund tier rule. Registered with Person 2's provider registry instead of forwardRef because that is how the payments module was built. Verified with npm run build, npm test -- hotel-bookings (11 passed) and the Swagger flow (double booking returns 409).
 ================================================
+================================================
+Date: 2026-11-20
+Student: YOUR NAME
+Tool: Claude
+Related Requirement: ITN-01..ITN-21, ITN-18, BLG-01..BLG-12, GEN-08, GEN-09, GEN-10
+
+Prompt:
+"everything is set i want to do my part walk me throw it step by step"
+"lets start part4 which is my part in the milestone ... take what my part needs from both
+(the requirements and the project description) ... give me everything in the terminal of vs code"
+(Attached: Part 4 task description, official requirements sheet, project PDF, and the
+leader's existing guards, schemas, AuditService and
