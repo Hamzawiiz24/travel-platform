@@ -21,6 +21,7 @@ import { Airline, AirlineDocument } from '../airlines/schemas/airline.schema';
 import { FlightsService } from '../flights/flights.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PaymentsService } from '../payments/payments.service';
+import { AirlinesService } from '../airlines/airlines.service';
 import type { OnModuleInit } from '@nestjs/common';
 import type { UserDocument } from '../users/schemas/user.schema';
 import { HoldFlightDto } from './dto/hold-flight.dto';
@@ -65,6 +66,7 @@ export class FlightBookingsService implements OnModuleInit {
     private readonly flightsService: FlightsService,
     private readonly notificationsService: NotificationsService,
     private readonly paymentsService: PaymentsService,
+    private readonly airlinesService: AirlinesService,
   ) {}
 
   // Tell Payments: 'flight' bookings are handled by this service (Part 0 contract)
@@ -463,6 +465,127 @@ export class FlightBookingsService implements OnModuleInit {
     };
   }
 
+  // ======================= airline moderator (FLT-29) + cancel flight (FLT-06) =======================
+
+  private async getOwnedFlightForModerator(flightId: string, user: UserDocument) {
+    if (!Types.ObjectId.isValid(flightId)) throw new NotFoundException('Flight not found');
+    const flight = await this.flightModel.findById(flightId);
+    if (!flight) throw new NotFoundException('Flight not found');
+    this.airlinesService.assertOwnsAirline(user, flight.airline); // ACC-11
+    return flight;
+  }
+
+  // All bookings that include this flight (outbound or return segment)
+  private bookingsOfFlight(flightId: Types.ObjectId, statuses: BookingStatus[]) {
+    return this.bookingModel
+      .find({
+        status: { $in: statuses },
+        $or: [{ 'outbound.flight': flightId }, { 'returnSegment.flight': flightId }],
+      })
+      .sort({ createdAt: 1 });
+  }
+
+  private segmentFor(booking: FlightBookingDocument, flightId: Types.ObjectId): Segment {
+    return booking.outbound.flight.equals(flightId) ? booking.outbound : booking.returnSegment!;
+  }
+
+  // GET /api/flights/:id/bookings (FLT-29)
+  async bookingsForFlight(flightId: string, user: UserDocument) {
+    const flight = await this.getOwnedFlightForModerator(flightId, user);
+    const bookings = await this.bookingsOfFlight(flight._id, [BookingStatus.CONFIRMED, BookingStatus.CANCELLED]);
+    return {
+      flightId: flight._id,
+      flightNumber: flight.flightNumber,
+      flightStatus: flight.status,
+      seatsRemaining: flight.cabins.map((c) => ({
+        class: c.class,
+        totalSeats: c.totalSeats,
+        seatsRemaining: c.availableSeats,
+      })),
+      bookings: bookings.map((b) => ({
+        reference: b.reference,
+        status: b.status,
+        cabinClass: this.segmentFor(b, flight._id).cabinClass,
+        seats: b.seats,
+        passengers: b.passengers.map((p) => `${p.firstName} ${p.lastName}`),
+      })),
+    };
+  }
+
+  // GET /api/flights/:id/passengers/export (FLT-29) - CSV text
+  async passengersCsv(flightId: string, user: UserDocument): Promise<string> {
+    const flight = await this.getOwnedFlightForModerator(flightId, user);
+    const bookings = await this.bookingsOfFlight(flight._id, [BookingStatus.CONFIRMED]);
+    // Quote every value and double inner quotes, so commas in names cannot break the CSV
+    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [
+      ['reference', 'firstName', 'lastName', 'type', 'dateOfBirth', 'documentNumber', 'cabinClass', 'extraBags'].join(','),
+    ];
+    for (const b of bookings) {
+      const seg = this.segmentFor(b, flight._id);
+      for (const p of b.passengers) {
+        lines.push(
+          [b.reference, p.firstName, p.lastName, p.type, p.dateOfBirth.toISOString().slice(0, 10),
+            p.documentNumber, seg.cabinClass, p.extraBags].map(esc).join(','),
+        );
+      }
+    }
+    return lines.join('\n');
+  }
+
+  // POST /api/flights/:id/cancel (FLT-06)
+  async cancelFlight(flightId: string, user: UserDocument) {
+    const flight = await this.getOwnedFlightForModerator(flightId, user);
+
+    // Atomic Scheduled -> Cancelled (also hides it from search, FLT-30)
+    const updated = await this.flightModel.findOneAndUpdate(
+      { _id: flight._id, status: FlightStatus.SCHEDULED },
+      { $set: { status: FlightStatus.CANCELLED } },
+      { new: true },
+    );
+    if (!updated) throw new BadRequestException('Only scheduled flights can be cancelled');
+
+    // Pending holds are released
+    const held = await this.bookingsOfFlight(flight._id, [BookingStatus.HELD]);
+    for (const b of held) await this.release(b._id.toString());
+
+    // Confirmed bookings -> Cancelled with a 100% refund (PAY-03) + notification
+    const confirmed = await this.bookingsOfFlight(flight._id, [BookingStatus.CONFIRMED]);
+    let refundsIssued = 0;
+    for (const b of confirmed) {
+      const c = await this.bookingModel.findOneAndUpdate(
+        { _id: b._id, status: BookingStatus.CONFIRMED },
+        { $set: { status: BookingStatus.CANCELLED, cancelledAt: new Date(), refundAmount: b.totalPrice } },
+        { new: true },
+      );
+      if (!c) continue;
+      await this.releaseAllSeats(c); // also frees the other leg of a round trip
+      if (c.payment && c.totalPrice > 0) {
+        await this.paymentsService.refund(
+          c.payment.toString(),
+          c.totalPrice,
+          `Flight ${flight.flightNumber} cancelled by the airline (FLT-06)`,
+          { refundPercent: 100, cancelledByProvider: true },
+        );
+        refundsIssued++;
+      }
+      await this.notificationsService.notify(
+        c.user,
+        'flight_cancelled',
+        `Flight ${flight.flightNumber} was cancelled by the airline. Booking ${c.reference} is cancelled with a 100% refund.`,
+        `/flight-bookings/${c._id}`,
+      );
+    }
+
+    return {
+      flightId: updated._id,
+      status: updated.status,
+      holdsReleased: held.length,
+      bookingsCancelled: confirmed.length,
+      refundsIssued,
+    };
+  }
+
   // ======================= hold expiry job (FLT-22) =======================
   @Cron(CronExpression.EVERY_MINUTE)
   async expireHolds() {
@@ -564,5 +687,6 @@ export class FlightBookingsService implements OnModuleInit {
     return true;
   }
 }
+
 
 

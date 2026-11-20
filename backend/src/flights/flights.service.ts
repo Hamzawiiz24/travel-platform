@@ -11,6 +11,8 @@ import { Flight, FlightDocument, FlightStatus } from './schemas/flight.schema';
 import { Airline, AirlineDocument } from '../airlines/schemas/airline.schema';
 import { Airport, AirportDocument } from '../reference-data/schemas/airport.schema';
 import { AirlinesService } from '../airlines/airlines.service';
+import { FlightBooking } from '../flight-bookings/schemas/flight-booking.schema';
+import { NotificationsService } from '../notifications/notifications.service';
 import type { UserDocument } from '../users/schemas/user.schema';
 import { CreateFlightDto } from './dto/create-flight.dto';
 import { UpdateFlightDto } from './dto/update-flight.dto';
@@ -40,6 +42,8 @@ export class FlightsService {
     @InjectModel(Airline.name) private readonly airlineModel: Model<AirlineDocument>,
     @InjectModel(Airport.name) private readonly airportModel: Model<AirportDocument>,
     private readonly airlinesService: AirlinesService,
+    @InjectModel(FlightBooking.name) private readonly bookingModel: Model<any>,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   // =============== helpers ===============
@@ -237,6 +241,10 @@ export class FlightsService {
       : flight.arrivalTime;
     this.validateTimes(departureTime, arrivalTime);
 
+    const timesChanged =
+      departureTime.getTime() !== flight.departureTime.getTime() ||
+      arrivalTime.getTime() !== flight.arrivalTime.getTime();
+
     flight.departureAirport = dep._id;
     flight.arrivalAirport = arr._id;
     flight.departureTime = departureTime;
@@ -244,7 +252,23 @@ export class FlightsService {
     flight.departureLocalDate = utcToLocalDate(departureTime, dep.timezone);
     await this.saveOrConflict(flight);
 
-    // TODO (FLT-05): notify passengers with Confirmed bookings when times change
+    // FLT-05: any time change -> in-app notification to passengers with Confirmed bookings
+    if (timesChanged) {
+      const affected = await this.bookingModel
+        .find({
+          status: 'confirmed',
+          $or: [{ 'outbound.flight': flight._id }, { 'returnSegment.flight': flight._id }],
+        })
+        .select('user reference');
+      for (const b of affected) {
+        await this.notificationsService.notify(
+          b.user,
+          'flight_schedule_changed',
+          `Flight ${flight.flightNumber} has a new schedule (booking ${b.reference})`,
+          `/flights/${flight._id}`,
+        );
+      }
+    }
     // -> added together with the flight-bookings module
     return this.findDetails(flightId);
   }
@@ -408,4 +432,5 @@ export class FlightsService {
     };
   }
 }
+
 
