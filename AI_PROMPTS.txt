@@ -184,3 +184,13 @@ Prompt:
 How the output was used:
 Reviewed and kept the files. Followed Excel HTL-23 (rating 1-5, optional comment max 1000 chars, one per completed reservation). Verified with npm run build and npm test -- reviews (4 passed); in Swagger a review of a future stay returns 400.
 ================================================
+================================================
+Date: 2026-11-20
+Student: Eyad Elmoataz
+Tool: Claude (claude.ai)
+Related Requirement: HTL-23, HTL-24
+Prompt:
+(summary) Asked Claude for the reviews module (eligibility after check-out, one review per stay, author-only edit/delete, average rating recalculation, public paginated list) plus Jest tests and the module READMEs.
+How the output was used:
+Reviewed and kept the files. Followed Excel HTL-23 (rating 1-5, optional comment max 1000 chars, one per completed reservation). Verified with npm run build and npm test -- reviews (4 passed); in Swagger a review of a future stay returns 400.
+================================================
