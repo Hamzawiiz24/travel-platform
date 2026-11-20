@@ -142,3 +142,13 @@ Prompt:
 How the output was used:
 Kept the generated files after reviewing them. Changed the leader's allowed types to JPG/PNG only (no webp) to follow Excel GEN-08. Added a file-signature (magic number) check and a safe-id check against path traversal. Verified with npm run build (no errors) and npm test -- uploads (7/7 passed).
 ================================================
+================================================
+Date: 2026-11-20
+Student: <Eyad Elmoataz>
+Tool: Claude (claude.ai)
+Related Requirement: HTL-01, HTL-02, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10, HTL-11, HTL-12, HTL-15, HTL-22
+Prompt:
+(summary) Gave Claude the leader's Part 3 spec, the Excel requirements and the team's existing code, and asked for the hotel, room, RoomNight, booking and review schemas, then the hotels module (management, availability, calendar, reservations, search) step by step.
+How the output was used:
+Reviewed and kept the generated files. Where Part 3 and Excel differed, followed Excel (admin creates hotels, rooms have beds, bookable date ranges for HTL-04, delete only never-reserved rooms). Tested in Swagger: duplicate room 409, blocking, calendar, search with a blocked room, invalid dates 400. npm test -- hotels passed.
+================================================
