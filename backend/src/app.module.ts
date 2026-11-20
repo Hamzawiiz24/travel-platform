@@ -1,5 +1,4 @@
 import { ReviewsModule } from './reviews/reviews.module';
-import { ReviewsModule } from './reviews/reviews.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -27,7 +26,6 @@ import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
-    ReviewsModule,
     ReviewsModule,
     ConfigModule.forRoot({ isGlobal: true }),
     MongooseModule.forRootAsync({
