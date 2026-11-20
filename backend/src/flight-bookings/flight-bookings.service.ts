@@ -20,6 +20,8 @@ import { Flight, FlightDocument, FlightStatus } from '../flights/schemas/flight.
 import { Airline, AirlineDocument } from '../airlines/schemas/airline.schema';
 import { FlightsService } from '../flights/flights.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PaymentsService } from '../payments/payments.service';
+import type { OnModuleInit } from '@nestjs/common';
 import type { UserDocument } from '../users/schemas/user.schema';
 import { HoldFlightDto } from './dto/hold-flight.dto';
 import { AddPassengersDto } from './dto/add-passengers.dto';
@@ -43,7 +45,7 @@ export function typeForAge(age: number): PassengerType {
 }
 
 @Injectable()
-export class FlightBookingsService {
+export class FlightBookingsService implements OnModuleInit {
   private readonly logger = new Logger(FlightBookingsService.name);
 
   constructor(
@@ -52,7 +54,13 @@ export class FlightBookingsService {
     @InjectModel(Airline.name) private readonly airlineModel: Model<AirlineDocument>,
     private readonly flightsService: FlightsService,
     private readonly notificationsService: NotificationsService,
+    private readonly paymentsService: PaymentsService,
   ) {}
+
+  // Tell Payments: 'flight' bookings are handled by this service (Part 0 contract)
+  onModuleInit() {
+    this.paymentsService.registerBookingProvider('flight', this);
+  }
 
   // ======================= seat inventory (FLT-22) =======================
 
@@ -457,7 +465,10 @@ export class FlightBookingsService {
       { new: true },
     );
     if (!booking) return false;
+    // PAY-01: when the hold expires, its open PaymentIntent is cancelled
+    await this.paymentsService.cancelPendingFor('flight', bookingId);
     await this.releaseAllSeats(booking);
     return true;
   }
 }
+

@@ -6,6 +6,7 @@ import { FlightBookingsController } from './flight-bookings.controller';
 import { FlightsModule } from '../flights/flights.module';
 import { AirlinesModule } from '../airlines/airlines.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { PaymentsModule } from '../payments/payments.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     FlightsModule, // Flight model + FlightsService
     AirlinesModule, // Airline model
     NotificationsModule, // NotificationsService.notify(...)
+    PaymentsModule, // register as 'flight' provider + refunds
   ],
   controllers: [FlightBookingsController],
   providers: [FlightBookingsService],
@@ -20,3 +22,4 @@ import { NotificationsModule } from '../notifications/notifications.module';
   exports: [FlightBookingsService, MongooseModule],
 })
 export class FlightBookingsModule {}
+
