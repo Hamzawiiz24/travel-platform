@@ -47,9 +47,22 @@ export class FlightBookingsController {
     return this.bookingsService.findOne(id, user);
   }
 
+  @Get(':id/refund-preview')
+  @ApiOperation({ summary: 'FLT-26 See the refund before cancelling (airline tiers, FLT-09)' })
+  refundPreview(@Param('id') id: string, @CurrentUser() user: UserDocument) {
+    return this.bookingsService.refundPreview(id, user);
+  }
+
+  @Post(':id/cancel')
+  @ApiOperation({ summary: 'FLT-26, PAY-03 Cancel my confirmed booking + refund' })
+  cancel(@Param('id') id: string, @CurrentUser() user: UserDocument) {
+    return this.bookingsService.cancel(id, user);
+  }
+
   @Get(':id/e-ticket')
   @ApiOperation({ summary: 'FLT-23 E-ticket of a confirmed booking' })
   eTicket(@Param('id') id: string, @CurrentUser() user: UserDocument) {
     return this.bookingsService.eTicket(id, user);
   }
 }
+

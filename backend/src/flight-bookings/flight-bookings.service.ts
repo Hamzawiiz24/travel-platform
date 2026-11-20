@@ -44,6 +44,16 @@ export function typeForAge(age: number): PassengerType {
   return PassengerType.INFANT;
 }
 
+// FLT-09 / FLT-26: the tier with the HIGHEST threshold that is <= days remaining.
+// No matching tier -> 0% refund.
+export function pickRefundTier(
+  tiers: { daysBeforeDeparture: number; refundPercent: number }[],
+  daysRemaining: number,
+) {
+  const sorted = [...tiers].sort((a, b) => b.daysBeforeDeparture - a.daysBeforeDeparture);
+  return sorted.find((t) => t.daysBeforeDeparture <= daysRemaining) ?? null;
+}
+
 @Injectable()
 export class FlightBookingsService implements OnModuleInit {
   private readonly logger = new Logger(FlightBookingsService.name);
@@ -370,6 +380,89 @@ export class FlightBookingsService implements OnModuleInit {
     };
   }
 
+  // ======================= cancellation + refund (FLT-26, PAY-03) =======================
+
+  // Computes what the user would get back right now (shown BEFORE cancelling)
+  private async computeRefund(booking: FlightBookingDocument) {
+    const flight = await this.flightModel.findById(booking.outbound.flight);
+    if (!flight) throw new NotFoundException('Flight not found');
+    const msLeft = flight.departureTime.getTime() - Date.now();
+    if (msLeft <= 0) {
+      throw new BadRequestException('Cancellation is not possible after departure');
+    }
+    // Whole days remaining before departure (round trips use the OUTBOUND segment, FLT-12 a)
+    const daysRemaining = Math.floor(msLeft / (24 * 60 * 60 * 1000));
+    const tier = pickRefundTier(booking.cancellationPolicy.tiers, daysRemaining);
+    const refundPercent = tier?.refundPercent ?? 0;
+    const refundAmount = Math.round(booking.totalPrice * refundPercent) / 100;
+    return { daysRemaining, tier, refundPercent, refundAmount };
+  }
+
+  // GET /api/flight-bookings/:id/refund-preview
+  async refundPreview(bookingId: string, user: UserDocument) {
+    const booking = await this.getOwnedBooking(bookingId, user._id);
+    if (booking.status !== BookingStatus.CONFIRMED) {
+      throw new BadRequestException('Only confirmed bookings can be cancelled');
+    }
+    const r = await this.computeRefund(booking);
+    return {
+      bookingId: booking._id,
+      totalPaid: booking.totalPrice,
+      daysBeforeDeparture: r.daysRemaining,
+      tierApplied: r.tier,
+      refundPercent: r.refundPercent,
+      refundAmount: r.refundAmount,
+      currency: PLATFORM_CURRENCY,
+    };
+  }
+
+  // POST /api/flight-bookings/:id/cancel
+  async cancel(bookingId: string, user: UserDocument) {
+    const booking = await this.getOwnedBooking(bookingId, user._id);
+    if (booking.status !== BookingStatus.CONFIRMED) {
+      throw new BadRequestException('Only confirmed bookings can be cancelled');
+    }
+    const r = await this.computeRefund(booking);
+
+    // Atomic confirmed -> cancelled: a double click cannot cancel (and refund) twice
+    const cancelled = await this.bookingModel.findOneAndUpdate(
+      { _id: booking._id, status: BookingStatus.CONFIRMED },
+      { $set: { status: BookingStatus.CANCELLED, cancelledAt: new Date(), refundAmount: r.refundAmount } },
+      { new: true },
+    );
+    if (!cancelled) throw new ConflictException('This booking was already cancelled');
+
+    await this.releaseAllSeats(cancelled); // seats return to inventory
+
+    // PAY-03: refund through Stripe only when the amount is positive
+    let refund: any = null;
+    if (r.refundAmount > 0 && cancelled.payment) {
+      refund = await this.paymentsService.refund(
+        cancelled.payment.toString(),
+        r.refundAmount,
+        'Cancelled by user (FLT-26)',
+        { daysRemaining: r.daysRemaining, ...(r.tier ?? {}), refundPercent: r.refundPercent },
+      );
+    }
+
+    await this.notificationsService.notify(
+      cancelled.user,
+      'booking_cancelled',
+      `Your flight booking ${cancelled.reference} was cancelled. Refund: ${r.refundAmount} ${PLATFORM_CURRENCY.toUpperCase()}`,
+      `/flight-bookings/${cancelled._id}`,
+    );
+
+    return {
+      bookingId: cancelled._id,
+      reference: cancelled.reference,
+      status: cancelled.status,
+      policyApplied: r.tier,
+      refundPercent: r.refundPercent,
+      refundAmount: r.refundAmount,
+      refund: refund ? { id: refund._id, status: refund.status } : null,
+    };
+  }
+
   // ======================= hold expiry job (FLT-22) =======================
   @Cron(CronExpression.EVERY_MINUTE)
   async expireHolds() {
@@ -471,4 +564,5 @@ export class FlightBookingsService implements OnModuleInit {
     return true;
   }
 }
+
 
