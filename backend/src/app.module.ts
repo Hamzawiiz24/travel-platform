@@ -18,6 +18,8 @@ import { SeedModule } from './seed/seed.module';
 import { UsersModule } from './users/users.module';
 import { FxModule } from './fx/fx.module';
 import { ItinerariesModule } from './itineraries/itineraries.module';
+import { PostsModule } from './posts/posts.module';
+import { CommentsModule } from './comments/comments.module';
 
 @Module({
   imports: [
@@ -46,6 +48,8 @@ import { ItinerariesModule } from './itineraries/itineraries.module';
     AirportsModule,
     FxModule,
     ItinerariesModule,
+    PostsModule,
+    CommentsModule,
   ],
 })
 export class AppModule {}
