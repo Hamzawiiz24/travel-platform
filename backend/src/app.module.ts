@@ -15,6 +15,8 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { ReferenceDataModule } from './reference-data/reference-data.module';
 import { SeedModule } from './seed/seed.module';
 import { UsersModule } from './users/users.module';
+import { FxModule } from './fx/fx.module';
+import { ItinerariesModule } from './itineraries/itineraries.module';
 
 @Module({
   imports: [
@@ -40,6 +42,8 @@ import { UsersModule } from './users/users.module';
     FlightBookingsModule,
     PaymentsModule,
     AirportsModule,
+    FxModule,
+    ItinerariesModule,
   ],
 })
 export class AppModule {}
