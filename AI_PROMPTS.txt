@@ -152,3 +152,25 @@ Prompt:
 How the output was used:
 Reviewed and kept the generated files. Where Part 3 and Excel differed, followed Excel (admin creates hotels, rooms have beds, bookable date ranges for HTL-04, delete only never-reserved rooms). Tested in Swagger: duplicate room 409, blocking, calendar, search with a blocked room, invalid dates 400. npm test -- hotels passed.
 ================================================
+
+================================================
+Date: 2026-11-20
+Student: YOUR NAME
+Tool: Claude
+Related Requirement: ITN-01..ITN-21, ITN-18, BLG-01..BLG-12, GEN-08, GEN-09, GEN-10
+
+Prompt:
+"everything is set i want to do my part walk me throw it step by step"
+"lets start part4 which is my part in the milestone ... take what my part needs from both
+(the requirements and the project description) ... give me everything in the terminal of vs code"
+(Attached: Part 4 task description, official requirements sheet, project PDF, and the
+leader's existing guards, schemas, AuditService and NotificationsService.)
+
+How the output was used:
+Claude compared the Part 4 plan with the official requirements sheet and generated the
+schemas, DTOs, services, controllers and modules for itineraries, FX conversion, blog,
+comments, likes and reports/moderation, adapted to the leader's existing guards and services.
+I created the files step by step, fixed compile errors with its help, and tested the
+endpoints in Swagger (FX conversion, itinerary days/dates/city groups, budget summary in EUR,
+post tags, double like = 409, own-report = 400, admin hide + audit log, hidden post not listed).
+================================================
