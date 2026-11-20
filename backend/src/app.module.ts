@@ -5,6 +5,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AdminModule } from './admin/admin.module';
 import { AirlinesModule } from './airlines/airlines.module';
 import { FlightsModule } from './flights/flights.module';
+import { FlightBookingsModule } from './flight-bookings/flight-bookings.module';
+import { PaymentsModule } from './payments/payments.module';
+import { AirportsModule } from './airports/airports.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
@@ -34,7 +37,13 @@ import { UsersModule } from './users/users.module';
     // Team members add their modules BELOW this line (one line each)
     AirlinesModule,
     FlightsModule,
+    FlightBookingsModule,
+    PaymentsModule,
+    AirportsModule,
   ],
 })
 export class AppModule {}
+
+
+
 
