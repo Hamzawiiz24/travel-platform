@@ -1,4 +1,4 @@
-import { HotelsModule } from './hotels/hotels.module';
+﻿import { HotelsModule } from './hotels/hotels.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -20,6 +20,7 @@ import { FxModule } from './fx/fx.module';
 import { ItinerariesModule } from './itineraries/itineraries.module';
 import { PostsModule } from './posts/posts.module';
 import { CommentsModule } from './comments/comments.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { CommentsModule } from './comments/comments.module';
     ItinerariesModule,
     PostsModule,
     CommentsModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}
