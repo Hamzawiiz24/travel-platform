@@ -45,3 +45,13 @@ export class ApiError extends Error {
     return this.messages.find((m) => m.toLowerCase().startsWith(field.toLowerCase()));
   }
 }
+
+// GEN-01: one in-app notification (GET /api/notifications)
+export interface AppNotification {
+  _id: string;
+  type: string;
+  message: string;
+  link?: string;
+  read: boolean;
+  createdAt: string;
+}
