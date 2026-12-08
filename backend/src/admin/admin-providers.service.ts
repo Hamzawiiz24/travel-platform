@@ -71,7 +71,7 @@ export class AdminProvidersService {
     if (flightIds.length === 0) return [];
     const ids = await this.connection.collection('flightbookings').distinct('user', {
       status: 'confirmed',
-      $or: [{ outboundFlight: { $in: flightIds } }, { returnFlight: { $in: flightIds } }],
+      $or: [{ 'outbound.flight': { $in: flightIds } }, { 'returnSegment.flight': { $in: flightIds } }],
     });
     return ids.map(String);
   }
