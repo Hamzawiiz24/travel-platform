@@ -415,6 +415,8 @@ export class HotelBookingsService implements OnModuleInit, BookingProvider {
       bookingType: 'hotel',
       bookingId: booking._id,
       cancellationTiers: booking.policySnapshot.cancellationTiers,
+      // Same shape as flights, so P2's shared PolicyAcceptance shows the hotel tiers (PAY-02)
+      cancellationPolicy: { tiers: booking.policySnapshot.cancellationTiers },
       checkInTime: booking.policySnapshot.checkInTime,
       checkOutTime: booking.policySnapshot.checkOutTime,
       otherRules: booking.policySnapshot.otherRules,
