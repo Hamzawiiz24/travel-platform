@@ -1,11 +1,11 @@
 'use client';
 
-import { BedDouble, CalendarDays, ClipboardList, MapPin, Plane, PlaneTakeoff, Search, Users, type LucideIcon } from 'lucide-react';
+import { BedDouble, CalendarDays, ClipboardList, MapPin, Plane, Search, Users, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { FlightSearchForm } from '@/components/flights/FlightSearchForm';
 import { ButtonLink } from '@/components/ui';
 import { cn } from '@/lib/cn';
-// SWAP 1 (when P2 merges): import { FlightSearchForm } from '@/components/flights/FlightSearchForm';
 // SWAP 2 (when P3 merges): import { HotelSearchForm } from '@/components/hotels/HotelSearchForm';
 
 type Tab = 'flights' | 'hotels' | 'itinerary';
@@ -22,7 +22,7 @@ interface Pill {
   value: string;
 }
 
-// Temporary look-alike until the real search forms are merged: every pill opens the search page
+// Temporary look-alike until the real hotel search form is merged: every pill opens the search page
 function PlaceholderSearch({ href, pills, label }: { href: string; pills: Pill[]; label: string }) {
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -77,19 +77,8 @@ export function HomeSearch() {
       </div>
 
       <div className="rounded-3xl border border-line bg-white p-4 shadow-lg md:p-5">
-        {tab === 'flights' && (
-          // SWAP 1: replace this whole PlaceholderSearch with <FlightSearchForm compact />
-          <PlaceholderSearch
-            href="/flights"
-            label="Search flights"
-            pills={[
-              { icon: PlaneTakeoff, label: 'From Where?', value: 'City, Airport' },
-              { icon: MapPin, label: 'Where To?', value: 'Destination' },
-              { icon: CalendarDays, label: 'Dates', value: 'Depart - Return' },
-              { icon: Users, label: 'Passengers & Cabin', value: '1 Adult, Economy' },
-            ]}
-          />
-        )}
+        {/* FLT-11: Person 2's flight search (compact mode) */}
+        {tab === 'flights' && <FlightSearchForm compact />}
 
         {tab === 'hotels' && (
           // SWAP 2: replace this whole PlaceholderSearch with <HotelSearchForm compact />
