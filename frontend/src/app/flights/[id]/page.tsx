@@ -9,6 +9,12 @@ import { cabinLabel, dateIn, durationLabel, timeIn, usd, type FlightView } from 
 // FLT-17: public flight details - ISR (cached, regenerated every 60 s)
 export const revalidate = 60;
 
+// No pages are built ahead of time; each flight page is generated on its first visit,
+// then cached and refreshed every 60 s (ISR)
+export async function generateStaticParams() {
+  return [];
+}
+
 type Params = Promise<{ id: string }>;
 
 async function loadFlight(id: string): Promise<FlightView | null> {
