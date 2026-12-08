@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CommentsSection } from '@/components/blog/CommentsSection';
 import { LikeButton } from '@/components/blog/LikeButton';
+import { ReportButton } from '@/components/blog/ReportButton';
 import type { PostDetail } from '@/components/blog/types';
 import { Badge, Container } from '@/components/ui';
 import { formatDate } from '@/lib/format';
@@ -90,10 +92,12 @@ export default async function PostPage({ params }: Props) {
 
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-line pt-6">
           <LikeButton postId={post._id} initialCount={post.likesCount} />
-          <span className="text-sm text-muted">
-            {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
-          </span>
+          <div className="ml-auto">
+            <ReportButton targetType="post" targetId={post._id} ownerId={post.author._id} />
+          </div>
         </div>
+
+        <CommentsSection postId={post._id} initial={post.comments} />
       </article>
     </Container>
   );
