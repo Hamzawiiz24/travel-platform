@@ -20,3 +20,36 @@ export interface PostListItem {
 }
 
 export type PostList = Paginated<PostListItem>;
+
+export interface PostImage {
+  _id: string;
+  url: string;
+}
+
+export interface CommentItem {
+  _id: string;
+  content: string;
+  isHidden: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author: PostAuthor;
+}
+
+// GET /api/posts/:id (BLG-02): likedByMe is always false for the cached public copy (no cookies)
+export interface PostDetail {
+  _id: string;
+  title: string;
+  body: string;
+  tags: string[];
+  images: PostImage[];
+  status: 'draft' | 'published';
+  isHidden: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  likesCount: number;
+  commentsCount: number;
+  author: PostAuthor;
+  likedByMe: boolean;
+  comments: Paginated<CommentItem>;
+}
