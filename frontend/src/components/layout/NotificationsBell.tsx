@@ -6,7 +6,10 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 
-// GEN-01: bell with the unread count, refreshed every minute and on every page change
+// Fire this event after marking notifications as read so the bell updates immediately
+export const NOTIFICATIONS_CHANGED = 'voyage:notifications-changed';
+
+// GEN-01: bell with the unread count, refreshed every minute, on every page change and on NOTIFICATIONS_CHANGED
 export function NotificationsBell() {
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
@@ -23,9 +26,11 @@ export function NotificationsBell() {
         });
     load();
     const id = setInterval(load, 60000);
+    window.addEventListener(NOTIFICATIONS_CHANGED, load);
     return () => {
       active = false;
       clearInterval(id);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, load);
     };
   }, [pathname]);
 
