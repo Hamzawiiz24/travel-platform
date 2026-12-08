@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { HotelBooking, HotelBookingSchema } from '../hotel-bookings/schemas/hotel-booking.schema';
 import { UploadsModule } from '../uploads/uploads.module';
+import { HotelAdminService } from './hotel-admin.service';
 import { HotelsController } from './hotels.controller';
 import { HotelsService } from './hotels.service';
 import { Hotel, HotelSchema } from './schemas/hotel.schema';
@@ -21,7 +22,7 @@ import { Room, RoomSchema } from './schemas/room.schema';
     // City model, AuditService, guards: global modules, no import needed
   ],
   controllers: [HotelsController],
-  providers: [HotelsService],
+  providers: [HotelsService, HotelAdminService],
   // Hotel bookings need the models; Person 4 needs HotelsService.search(dto)
   exports: [HotelsService, MongooseModule],
 })

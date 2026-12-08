@@ -31,9 +31,9 @@ export class HotelBookingsController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'HTL-20 One of my reservations (full details)' })
+  @ApiOperation({ summary: 'HTL-20, PAY-03, HTL-23 One of my reservations: details, payment, refunds, review' })
   findOne(@Param('id') id: string, @CurrentUser() user: UserDocument) {
-    return this.bookingsService.findOne(id, user);
+    return this.bookingsService.findOneDetails(id, user);
   }
 
   @Get(':id/refund-preview')

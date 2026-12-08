@@ -208,7 +208,6 @@ How the output was used:
 Used the plan files for the team. Built the foundation step by step and fixed problems on the way: the
 Tailwind loader was missing from next.config.ts after I overwrote it, and the new React lint rules required
 changing AuthProvider and CountdownTimer. Kept the root layout free of cookies so public pages can use ISR.
-================================================
 Date: 2026-12-08
 Student: Hamza Mohamed
 Tool: Claude
@@ -220,7 +219,6 @@ How the output was used:
 Claude read our backend DTOs first so the fields matched (acceptTerms, currentPassword/newPassword,
 PATCH /users/me). Tested every page in the browser: lockout after 5 wrong passwords, duplicate email,
 forced password change after an admin reset, and the bell count updating after marking notifications read.
-================================================
 Date: 2026-12-08
 Student: Hamza Mohamed
 Tool: Claude
@@ -233,7 +231,6 @@ Tested suspend/reactivate, password reset with a one-time temporary password, cr
 moderator, and the audit log entries. While reading the backend, Claude found a bug in my Milestone 1 code:
 the deactivation check (ACC-12) and provider notifications (ACC-15) used outboundFlight instead of
 outbound.flight. Fixed it and verified with npm run build and npm test.
-================================================
 Date: 2026-12-08
 Student: Hamza Mohamed
 Tool: Claude
