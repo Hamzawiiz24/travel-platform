@@ -194,3 +194,56 @@ Prompt:
 How the output was used:
 Reviewed and kept the files. Followed Excel HTL-23 (rating 1-5, optional comment max 1000 chars, one per completed reservation). Verified with npm run build and npm test -- reviews (4 passed); in Swagger a review of a future stay returns 400.
 ================================================
+================================================
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: Milestone 2 planning, GEN-02, GEN-03, GEN-04, GEN-05, ACC-06, ACC-10, ACC-19
+Prompt:
+Gave Claude the Milestone 2 PDF, our 4 design mockups and the Milestone 1 backend. Asked it to split the
+frontend work between the 4 members, write a shared design system and part files, and guide me step by step
+through the shared foundation (Next.js setup, Tailwind theme, API helpers with automatic token refresh,
+server fetch helpers for SSR/ISR, shared UI components, navbar, route protection).
+How the output was used:
+Used the plan files for the team. Built the foundation step by step and fixed problems on the way: the
+Tailwind loader was missing from next.config.ts after I overwrote it, and the new React lint rules required
+changing AuthProvider and CountdownTimer. Kept the root layout free of cookies so public pages can use ISR.
+================================================
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: ACC-01, ACC-04, ACC-05, ACC-07a, ACC-08, ACC-09, ACC-10, ACC-11, ACC-12, ACC-13, GEN-01
+Prompt:
+Asked for the login, register (with terms consent), account, change password (including the forced mode
+for temporary passwords) and notifications pages, using the exact field names of our backend DTOs.
+How the output was used:
+Claude read our backend DTOs first so the fields matched (acceptTerms, currentPassword/newPassword,
+PATCH /users/me). Tested every page in the browser: lockout after 5 wrong passwords, duplicate email,
+forced password change after an admin reset, and the bell count updating after marking notifications read.
+================================================
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: ACC-07a, ACC-13, ACC-14, ACC-15, ACC-16, ACC-17, GEN-07, GEN-10, ACC-12
+Prompt:
+Asked for the admin dashboard (accounts, create moderator, airlines and hotels, all bookings, reported
+content, audit logs) based on our admin, reports and provider endpoints, with filters in the URL.
+How the output was used:
+Tested suspend/reactivate, password reset with a one-time temporary password, creating an airline and a
+moderator, and the audit log entries. While reading the backend, Claude found a bug in my Milestone 1 code:
+the deactivation check (ACC-12) and provider notifications (ACC-15) used outboundFlight instead of
+outbound.flight. Fixed it and verified with npm run build and npm test.
+================================================
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: GEN-14, FLT-11, integration
+Prompt:
+Asked for the home page from our mockup (tabbed search, destinations from the seeded cities, itinerary
+preview, latest posts) with placeholders for teammates' components, and asked Claude to review teammates'
+pull requests before merging.
+How the output was used:
+Built the page with ISR, then replaced the placeholders with the shared FlightSearchForm and
+LatestPostsWidget once merged. Before merging each teammate PR I checked it out locally and ran tsc, lint
+and build; Claude reviewed the shared payment components against our payment endpoints.
+================================================
