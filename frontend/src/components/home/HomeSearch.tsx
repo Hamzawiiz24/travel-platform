@@ -1,12 +1,11 @@
 'use client';
 
-import { BedDouble, CalendarDays, ClipboardList, MapPin, Plane, Search, Users, type LucideIcon } from 'lucide-react';
-import Link from 'next/link';
+import { BedDouble, ClipboardList, Plane, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { FlightSearchForm } from '@/components/flights/FlightSearchForm';
+import HotelSearchForm from '@/components/hotels/HotelSearchForm';
 import { ButtonLink } from '@/components/ui';
 import { cn } from '@/lib/cn';
-// SWAP 2 (when P3 merges): import { HotelSearchForm } from '@/components/hotels/HotelSearchForm';
 
 type Tab = 'flights' | 'hotels' | 'itinerary';
 
@@ -16,43 +15,7 @@ const tabs: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'itinerary', label: 'Itinerary Planning', icon: ClipboardList },
 ];
 
-interface Pill {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-}
-
-// Temporary look-alike until the real hotel search form is merged: every pill opens the search page
-function PlaceholderSearch({ href, pills, label }: { href: string; pills: Pill[]; label: string }) {
-  return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center">
-      <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {pills.map(({ icon: Icon, label: pillLabel, value }) => (
-          <Link
-            key={pillLabel}
-            href={href}
-            className="flex items-center gap-3 rounded-full border border-line bg-white px-5 py-3 transition hover:border-coral"
-          >
-            <Icon className="h-5 w-5 shrink-0 text-ink" />
-            <span className="leading-tight">
-              <span className="block text-sm font-semibold text-ink">{pillLabel}</span>
-              <span className="block text-xs text-muted">{value}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
-      <Link
-        href={href}
-        aria-label={label}
-        className="flex h-14 w-full shrink-0 items-center justify-center rounded-full bg-coral text-white shadow-md transition hover:bg-coral-dark md:w-14"
-      >
-        <Search className="h-6 w-6" />
-      </Link>
-    </div>
-  );
-}
-
-// GEN-14: home search card - Flights | Hotels | Itinerary Planning
+// GEN-14: home search card - Flights (P2's form) | Hotels (P3's form) | Itinerary Planning
 export function HomeSearch() {
   const [tab, setTab] = useState<Tab>('flights');
 
@@ -77,22 +40,11 @@ export function HomeSearch() {
       </div>
 
       <div className="rounded-3xl border border-line bg-white p-4 shadow-lg md:p-5">
-        {/* FLT-11: Person 2's flight search (compact mode) */}
+        {/* FLT-11: flight search (compact) */}
         {tab === 'flights' && <FlightSearchForm compact />}
 
-        {tab === 'hotels' && (
-          // SWAP 2: replace this whole PlaceholderSearch with <HotelSearchForm compact />
-          <PlaceholderSearch
-            href="/hotels"
-            label="Search hotels"
-            pills={[
-              { icon: MapPin, label: 'Destination', value: 'City' },
-              { icon: CalendarDays, label: 'Check-in', value: 'Add date' },
-              { icon: CalendarDays, label: 'Check-out', value: 'Add date' },
-              { icon: Users, label: 'Guests & Rooms', value: '2 Guests, 1 Room' },
-            ]}
-          />
-        )}
+        {/* HTL-11: hotel search (compact) */}
+        {tab === 'hotels' && <HotelSearchForm compact />}
 
         {tab === 'itinerary' && (
           <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
