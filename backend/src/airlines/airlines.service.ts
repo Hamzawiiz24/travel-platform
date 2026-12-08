@@ -1,22 +1,15 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Airline, AirlineDocument } from './schemas/airline.schema';
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
 import { ListAirlinesDto } from './dto/list-airlines.dto';
-import {
-  BaggagePolicyDto,
-  CancellationPolicyDto,
-} from './dto/airline-policies.dto';
+import { BaggagePolicyDto, CancellationPolicyDto } from './dto/airline-policies.dto';
 import { UserDocument } from '../users/schemas/user.schema';
 import { Role } from '../common/enums/role.enum';
 import { AuditService } from '../audit/audit.service';
+import { UploadsService } from '../uploads/uploads.service';
 
 @Injectable()
 export class AirlinesService {
@@ -24,10 +17,11 @@ export class AirlinesService {
     @InjectModel(Airline.name)
     private readonly airlineModel: Model<AirlineDocument>,
     private readonly auditService: AuditService,
+    private readonly uploadsService: UploadsService,
   ) {}
 
   // Ownership rule: only the moderator assigned to THIS airline may manage it.
-  // Public so FlightsService can reuse it later.
+  // Public so FlightsService can reuse it.
   assertOwnsAirline(user: UserDocument, airlineId: Types.ObjectId | string): void {
     const ownsIt =
       user.role === Role.AIRLINE_MODERATOR &&
@@ -49,7 +43,7 @@ export class AirlinesService {
     return airline;
   }
 
-   // GET /api/airlines (ACC-13) - admin only, paginated, INCLUDES inactive airlines
+  // GET /api/airlines (ACC-13) - admin only, paginated, INCLUDES inactive airlines
   async list(dto: ListAirlinesDto) {
     const filter: Record<string, unknown> = {};
     if (dto.search) {
@@ -70,6 +64,7 @@ export class AirlinesService {
     ]);
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
+
   // GET /api/airlines/:id (FLT-01) - public
   async findById(id: string): Promise<AirlineDocument> {
     // A badly formatted id would crash Mongoose -> answer 404 instead
@@ -91,6 +86,31 @@ export class AirlinesService {
     return this.saveOrConflict(airline);
   }
 
+  // POST /api/airlines/:id/logo (FLT-01, GEN-08) - one logo per airline, the old file is removed
+  async setLogo(id: string, file: Express.Multer.File, user: UserDocument): Promise<AirlineDocument> {
+    let airline: AirlineDocument;
+    try {
+      airline = await this.findById(id);
+      this.assertOwnsAirline(user, airline._id);
+    } catch (err) {
+      // Multer already saved the file: do not keep uploads from people who may not change this airline
+      if (file) await this.uploadsService.deleteImage(file.filename).catch(() => undefined);
+      throw err;
+    }
+
+    // Checks it is a real JPG/PNG (deletes fakes) and gives the public URL
+    const { url } = await this.uploadsService.saveImage(file);
+    const oldLogo = airline.logo;
+    airline.logo = url;
+    await airline.save();
+
+    // Remove the previous logo file if it was one we stored in /uploads
+    if (oldLogo?.startsWith('/uploads/')) {
+      await this.uploadsService.deleteImage(oldLogo.slice('/uploads/'.length)).catch(() => undefined);
+    }
+    return airline;
+  }
+
   // PUT /api/airlines/:id/baggage-policy (FLT-04, FLT-08)
   async setBaggagePolicy(id: string, dto: BaggagePolicyDto, user: UserDocument): Promise<AirlineDocument> {
     const airline = await this.findById(id);
@@ -100,7 +120,6 @@ export class AirlinesService {
   }
 
   // PUT /api/airlines/:id/cancellation-policy (FLT-09)
-    // PUT /api/airlines/:id/cancellation-policy (FLT-09)
   async setCancellationPolicy(id: string, dto: CancellationPolicyDto, user: UserDocument): Promise<AirlineDocument> {
     const airline = await this.findById(id);
     this.assertOwnsAirline(user, airline._id);
