@@ -272,7 +272,7 @@ export class PostsService {
     }
     const updated = await this.postModel.findByIdAndUpdate(post._id, { $inc: { likesCount: 1, score: 1 } }, { new: true });
     if (!post.author.equals(user._id)) {
-      await this.notifications.notify(post.author, 'POST_LIKED', `${user.name} liked your post "${post.title}"`, `/posts/${post._id}`);
+      await this.notifications.notify(post.author, 'POST_LIKED', `${user.name} liked your post "${post.title}"`, `/blog/${post._id}`);
     }
     return { liked: true, likesCount: updated?.likesCount ?? post.likesCount + 1 };
   }

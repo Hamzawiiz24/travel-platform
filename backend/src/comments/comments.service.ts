@@ -29,7 +29,7 @@ export class CommentsService {
         post.author,
         'POST_COMMENTED',
         `${user.name} commented on your post "${post.title}"`,
-        `/posts/${post._id}`,
+        `/blog/${post._id}`,
       );
     }
     return {
