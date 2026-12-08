@@ -23,11 +23,13 @@ import { OptionalJwtGuard } from '../common/guards/optional-jwt.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { imageUploadOptions } from '../uploads/upload-options';
 import type { UserDocument } from '../users/schemas/user.schema';
+import { AdminHotelsQueryDto } from './dto/admin-hotels-query.dto';
 import { AddAvailabilityDto, CalendarQueryDto, ChangeAvailabilityDto } from './dto/availability.dto';
 import { CreateHotelDto, UpdateHotelDto } from './dto/hotel.dto';
 import { HotelPoliciesDto } from './dto/hotel-policies.dto';
 import { CreateRoomDto, UpdateRoomDto } from './dto/room.dto';
 import { AvailableRoomsQueryDto, HotelReservationsQueryDto, SearchHotelsDto } from './dto/search-hotels.dto';
+import { HotelAdminService } from './hotel-admin.service';
 import { HotelsService } from './hotels.service';
 
 // Shortcut: logged in + role hotel_moderator + lock icon in Swagger.
@@ -38,7 +40,10 @@ const HotelModeratorOnly = () =>
 @ApiTags('Hotels')
 @Controller('hotels') // -> /api/hotels
 export class HotelsController {
-  constructor(private readonly hotelsService: HotelsService) {}
+  constructor(
+    private readonly hotelsService: HotelsService,
+    private readonly hotelAdminService: HotelAdminService,
+  ) {}
 
   // ---------- Fixed paths FIRST (Part 0 rule), otherwise "search" is treated as an :id ----------
 
@@ -46,6 +51,15 @@ export class HotelsController {
   @ApiOperation({ summary: 'HTL-11, HTL-12 Search hotels by city/country, dates, guests (public)' })
   search(@Query() dto: SearchHotelsDto) {
     return this.hotelsService.search(dto);
+  }
+
+  @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'ACC-13, ACC-15 List all hotels incl. deactivated (admin, paginated)' })
+  listAll(@Query() query: AdminHotelsQueryDto) {
+    return this.hotelAdminService.list(query);
   }
 
   @Post()
@@ -109,15 +123,16 @@ export class HotelsController {
     return this.hotelsService.setPolicies(id, dto, user);
   }
 
+  // Field name "file" matches the frontend's shared uploadImage(path, file) helper
   @Post(':id/images')
   @HotelModeratorOnly()
-  @UseInterceptors(FileInterceptor('image', imageUploadOptions))
+  @UseInterceptors(FileInterceptor('file', imageUploadOptions))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
       type: 'object',
-      properties: { image: { type: 'string', format: 'binary', description: 'JPG or PNG, max 5 MB' } },
-      required: ['image'],
+      properties: { file: { type: 'string', format: 'binary', description: 'JPG or PNG, max 5 MB' } },
+      required: ['file'],
     },
   })
   @ApiOperation({ summary: 'HTL-01, GEN-08 Upload a hotel photo (max 5)' })

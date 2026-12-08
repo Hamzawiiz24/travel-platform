@@ -13,7 +13,7 @@ export class UploadsService {
   // GEN-08: called by controllers after Multer saved the file
   async saveImage(file: Express.Multer.File): Promise<{ id: string; url: string }> {
     if (!file) {
-      throw new BadRequestException('No image file was sent (form field name: "image")');
+      throw new BadRequestException('No image file was sent (form field name: "file")');
     }
     // The browser-sent type can be faked, so also check the first bytes of the file
     if (!this.looksLikeJpgOrPng(file.path)) {
