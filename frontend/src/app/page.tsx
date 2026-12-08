@@ -1,17 +1,17 @@
-import { BedDouble, BookOpen, CalendarRange, CreditCard, Plane } from 'lucide-react';
+import { BedDouble, CalendarRange, CreditCard, Plane } from 'lucide-react';
 import type { Metadata } from 'next';
+import { LatestPostsWidget } from '@/components/blog/LatestPostsWidget';
 import { DestinationCard, type Destination } from '@/components/home/DestinationCard';
 import { HomeSearch } from '@/components/home/HomeSearch';
 import { ItineraryPreview } from '@/components/home/ItineraryPreview';
-import { ButtonLink, Card, CardTitle } from '@/components/ui';
+import { ButtonLink } from '@/components/ui';
 import { serverFetch } from '@/lib/server-api';
-// SWAP 3 (when P4 merges): import { LatestPostsWidget } from '@/components/blog/LatestPostsWidget';
 
 export const metadata: Metadata = {
   description: 'Book flights and hotels, plan day-by-day itineraries with a live budget, and read travel stories.',
 };
 
-// GEN-14: public page -> ISR, regenerated at most once an hour
+// GEN-14: public page -> ISR (the latest posts widget refreshes every 60 s, the rest every hour)
 export const revalidate = 3600;
 
 interface CityRow {
@@ -133,21 +133,15 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Itinerary preview + community */}
-        <aside className="space-y-8">
+        {/* Itinerary planner preview */}
+        <aside>
           <ItineraryPreview />
-
-          {/* SWAP 3: replace this whole Card with <LatestPostsWidget /> */}
-          <Card>
-            <CardTitle className="flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-coral" /> Community Stories
-            </CardTitle>
-            <p className="mt-2 text-sm text-muted">The latest travel stories from our community appear here.</p>
-            <ButtonLink href="/blog" variant="secondary" size="sm" className="mt-4">
-              Read the blog
-            </ButtonLink>
-          </Card>
         </aside>
+      </div>
+
+      {/* Community: Person 4's widget (3 latest published posts, ISR 60 s) */}
+      <div className="mx-auto mt-16 max-w-6xl px-4 md:px-6">
+        <LatestPostsWidget />
       </div>
     </>
   );
