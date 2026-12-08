@@ -325,3 +325,9 @@ page edits times, prices and seats, cancels the flight with ConfirmDialog, lists
 passenger CSV. All pages use requireRole('airline_moderator') and Dynamic SSR. tsc, lint and build pass;
 the full browser test of the booking and moderator flow is planned before the deadline.
 ================================================
+==================================================
+Person 3 (eyad el moataz) - Milestone 2 - FE-HTL-20 / HTL-23 My Hotel Bookings pages
+Date: 2026-12-08
+Tool: Claude (Anthropic)
+Prompt (summary): Asked for help building the traveler hotel reservations list (/bookings/hotels) and the reservation details page (/bookings/hotels/[id]) that reuse my CancelReservation and ReviewEditor components, and for the git steps to move them onto a clean branch from develop.
+How the output was used: I reviewed the pages, ran npm run build, npx tsc --noEmit and npm run lint, and tested list, details, cancel with refund preview and review on my local backend before committing.
