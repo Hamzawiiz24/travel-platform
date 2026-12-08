@@ -9,6 +9,7 @@ import { Model, Types } from 'mongoose';
 import { Airline, AirlineDocument } from './schemas/airline.schema';
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
+import { ListAirlinesDto } from './dto/list-airlines.dto';
 import {
   BaggagePolicyDto,
   CancellationPolicyDto,
@@ -48,6 +49,27 @@ export class AirlinesService {
     return airline;
   }
 
+   // GET /api/airlines (ACC-13) - admin only, paginated, INCLUDES inactive airlines
+  async list(dto: ListAirlinesDto) {
+    const filter: Record<string, unknown> = {};
+    if (dto.search) {
+      // escape regex characters so the text is matched literally
+      const rx = new RegExp(dto.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ name: rx }, { code: rx }];
+    }
+    const page = dto.page ?? 1;
+    const limit = dto.limit ?? 10;
+    const [total, items] = await Promise.all([
+      this.airlineModel.countDocuments(filter),
+      this.airlineModel
+        .find(filter)
+        .sort({ name: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+    ]);
+    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
   // GET /api/airlines/:id (FLT-01) - public
   async findById(id: string): Promise<AirlineDocument> {
     // A badly formatted id would crash Mongoose -> answer 404 instead

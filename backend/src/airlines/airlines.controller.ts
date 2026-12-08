@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AirlinesService } from './airlines.service';
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
+import { ListAirlinesDto } from './dto/list-airlines.dto';
 import { BaggagePolicyDto, CancellationPolicyDto } from './dto/airline-policies.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -25,6 +26,14 @@ export class AirlinesController {
     return this.airlinesService.create(dto, user);
   }
 
+   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'ACC-13 List all airlines incl. inactive (admin, paginated)' })
+  list(@Query() dto: ListAirlinesDto) {
+    return this.airlinesService.list(dto);
+  }
   @Get(':id')
   @ApiOperation({ summary: 'FLT-01 Get an airline profile (public)' })
   findOne(@Param('id') id: string) {

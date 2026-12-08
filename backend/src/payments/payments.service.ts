@@ -143,6 +143,7 @@ export class PaymentsService {
 
   // Creates the Stripe PaymentIntent. With a TEST payment method it is confirmed at once.
   private async startIntent(payment: PaymentDocument, testPaymentMethod?: string) {
+    let clientSecret: string | null = null;
     try {
       const intent = await this.stripe.paymentIntents.create({
         amount: toCents(payment.amount),
@@ -155,6 +156,7 @@ export class PaymentsService {
         },
         ...(testPaymentMethod ? { payment_method: testPaymentMethod, confirm: true } : {}),
       });
+      clientSecret = intent.client_secret;
       payment.stripePaymentIntentId = intent.id;
       payment.status = PaymentStatus.PENDING;
       payment.failureReason = null;
@@ -176,7 +178,7 @@ export class PaymentsService {
       }
     }
     const fresh = await this.paymentModel.findById(payment._id);
-    return this.view(fresh!);
+    return { paymentId: fresh!._id, clientSecret, ...this.view(fresh!) };
   }
 
   // Reacts to the real status reported by Stripe
@@ -329,4 +331,5 @@ export class PaymentsService {
     return refund;
   }
 }
+
 
