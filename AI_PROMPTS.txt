@@ -194,3 +194,13 @@ Prompt:
 How the output was used:
 Reviewed and kept the files. Followed Excel HTL-23 (rating 1-5, optional comment max 1000 chars, one per completed reservation). Verified with npm run build and npm test -- reviews (4 passed); in Swagger a review of a future stay returns 400.
 ================================================
+================================================
+Date: 2026-12-08
+Student: Eyad Elmoataz
+Tool: Claude (claude.ai)
+Related Requirement: ACC-13, ACC-15, HTL-20, PAY-03, HTL-23, GEN-08
+Prompt:
+(summary) Milestone 2 backend prep for my frontend pages: asked Claude for an admin-only paginated GET /api/hotels, booking details with payment/refund/review status, and to align the hotel photo upload field with the leader's uploadImage helper.
+How the output was used:
+Added HotelAdminService and AdminHotelsQueryDto, a findOneDetails method, and changed the upload field to "file". Verified with npm run build, the Jest tests and Swagger (admin 200, user 403).
+================================================
