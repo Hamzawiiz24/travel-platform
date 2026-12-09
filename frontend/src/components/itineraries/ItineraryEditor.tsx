@@ -11,6 +11,7 @@ import { ItineraryForm } from './ItineraryForm';
 import { ActivityList } from './ActivityList';
 import { DayCosts } from './DayCosts';
 import { BudgetCard } from './ItineraryView';
+import { FlightsLink, HotelLink } from './TravelNav';
 import type { BudgetSummary, CityRef, Country, ItineraryDetail } from './types';
 
 const MAX_DAYS = 60;
@@ -146,6 +147,7 @@ export function ItineraryEditor({ initial, countries, currencies, cities, initia
         </div>
 
         <div className="flex flex-col gap-2">
+          {it.days.length > 0 && <FlightsLink itineraryId={it._id} />}
           <Link href={`/itineraries/${it._id}`} className="inline-flex items-center gap-2 text-sm text-coral hover:underline">
             <Eye className="h-4 w-4" /> View itinerary
           </Link>
@@ -189,10 +191,13 @@ export function ItineraryEditor({ initial, countries, currencies, cities, initia
           </div>
           {it.cityGroups.length > 0 && (
             <ul className="space-y-1 text-sm text-body">
-              {it.cityGroups.map((g) => (
-                <li key={g.cityId + g.firstDayNumber}>
-                  {g.cityName}: {g.dayCount} {g.dayCount === 1 ? 'day' : 'days'}
-                  {budget && ` - ${formatMoney(subtotal.get(g.cityId + g.firstDayNumber) ?? 0, budget.currency)}`}
+              {it.cityGroups.map((g, i) => (
+                <li key={g.cityId + g.firstDayNumber} className="flex flex-wrap items-center gap-x-3">
+                  <span>
+                    {g.cityName}: {g.dayCount} {g.dayCount === 1 ? 'day' : 'days'}
+                    {budget && ` - ${formatMoney(subtotal.get(g.cityId + g.firstDayNumber) ?? 0, budget.currency)}`}
+                  </span>
+                  <HotelLink itineraryId={it._id} group={i + 1} />
                 </li>
               ))}
             </ul>
