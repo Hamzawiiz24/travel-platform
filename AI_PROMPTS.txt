@@ -194,3 +194,140 @@ Prompt:
 How the output was used:
 Reviewed and kept the files. Followed Excel HTL-23 (rating 1-5, optional comment max 1000 chars, one per completed reservation). Verified with npm run build and npm test -- reviews (4 passed); in Swagger a review of a future stay returns 400.
 ================================================
+================================================
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: Milestone 2 planning, GEN-02, GEN-03, GEN-04, GEN-05, ACC-06, ACC-10, ACC-19
+Prompt:
+Gave Claude the Milestone 2 PDF, our 4 design mockups and the Milestone 1 backend. Asked it to split the
+frontend work between the 4 members, write a shared design system and part files, and guide me step by step
+through the shared foundation (Next.js setup, Tailwind theme, API helpers with automatic token refresh,
+server fetch helpers for SSR/ISR, shared UI components, navbar, route protection).
+How the output was used:
+Used the plan files for the team. Built the foundation step by step and fixed problems on the way: the
+Tailwind loader was missing from next.config.ts after I overwrote it, and the new React lint rules required
+changing AuthProvider and CountdownTimer. Kept the root layout free of cookies so public pages can use ISR.
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: ACC-01, ACC-04, ACC-05, ACC-07a, ACC-08, ACC-09, ACC-10, ACC-11, ACC-12, ACC-13, GEN-01
+Prompt:
+Asked for the login, register (with terms consent), account, change password (including the forced mode
+for temporary passwords) and notifications pages, using the exact field names of our backend DTOs.
+How the output was used:
+Claude read our backend DTOs first so the fields matched (acceptTerms, currentPassword/newPassword,
+PATCH /users/me). Tested every page in the browser: lockout after 5 wrong passwords, duplicate email,
+forced password change after an admin reset, and the bell count updating after marking notifications read.
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: ACC-07a, ACC-13, ACC-14, ACC-15, ACC-16, ACC-17, GEN-07, GEN-10, ACC-12
+Prompt:
+Asked for the admin dashboard (accounts, create moderator, airlines and hotels, all bookings, reported
+content, audit logs) based on our admin, reports and provider endpoints, with filters in the URL.
+How the output was used:
+Tested suspend/reactivate, password reset with a one-time temporary password, creating an airline and a
+moderator, and the audit log entries. While reading the backend, Claude found a bug in my Milestone 1 code:
+the deactivation check (ACC-12) and provider notifications (ACC-15) used outboundFlight instead of
+outbound.flight. Fixed it and verified with npm run build and npm test.
+Date: 2026-12-08
+Student: Hamza Mohamed
+Tool: Claude
+Related Requirement: GEN-14, FLT-11, integration
+Prompt:
+Asked for the home page from our mockup (tabbed search, destinations from the seeded cities, itinerary
+preview, latest posts) with placeholders for teammates' components, and asked Claude to review teammates'
+pull requests before merging.
+How the output was used:
+Built the page with ISR, then replaced the placeholders with the shared FlightSearchForm and
+LatestPostsWidget once merged. Before merging each teammate PR I checked it out locally and ran tsc, lint
+and build; Claude reviewed the shared payment components against our payment endpoints.
+================================================
+Date: 2026-12-08
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: PAY-01, ACC-13
+Prompt:
+Asked how to change my Milestone 1 payments module so the frontend can use Stripe Elements, and for an
+admin-only paginated list of airlines (including inactive ones) for the admin page.
+How the output was used:
+POST /api/payments now also returns the Stripe clientSecret; the webhook stays the source of truth. Added
+GET /api/airlines with admin guard and search. Checked the server compiled with 0 errors and the new route
+was mapped before opening the PR. Long PowerShell pastes crashed my terminal, so I switched to pasting code
+in the VS Code editor and kept only short commands in the terminal.
+
+Date: 2026-12-08
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: PAY-01, PAY-02, FLT-11
+Prompt:
+Asked for the shared components from our part file: PolicyAcceptance, StripePayment and FlightSearchForm
+(with a compact mode for the home page), matching our real backend responses.
+How the output was used:
+Before writing code I printed the leader's helpers (apiFetch, UI components) and my payment controller,
+DTOs and service so the props and field names matched. StripePayment only creates one PaymentIntent even
+when React runs effects twice in dev, and starts a fresh intent after a decline. Installed the Stripe
+packages (only I install packages). Ran tsc, lint and build before the PR and posted usage examples for
+Person 1, 3 and 4 in the group.
+
+Date: 2026-12-08
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23
+Prompt:
+Asked for the flight pages: search results with filters and sorting, flight details, the booking page
+(10-minute timer, passengers, summary, policies, payment) and the confirmation page.
+How the output was used:
+Printed my search DTO, flights service and booking DTOs first so the query names, statuses and response
+shapes matched (e.g. hold returns the booking summary with id). Chose the rendering per page: Dynamic SSR
+for search and booking, ISR for flight details (added generateStaticParams after the build showed it was
+still dynamic), client for confirmation. The passenger form checks adult/child/infant by age on the
+travel date like the backend. tsc, lint and build pass.
+
+Date: 2026-12-08
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: FLT-25, FLT-26, PAY-03, FLT-23
+Prompt:
+Asked for My flight bookings (Upcoming / Past / Cancelled), the booking details page with cancel and refund
+preview, and a printable e-ticket.
+How the output was used:
+Cancel first loads the refund preview from the airline tiers and asks for confirmation with the shared
+ConfirmDialog (checked its props first). The e-ticket uses the browser print dialog to save a PDF.
+Known gap: the page shows the refund amount, not a live Pending/Refunded/Failed refund status.
+
+Date: 2026-12-08
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: FLT-01, FLT-03, FLT-09, FLT-30, GEN-08
+Prompt:
+Asked what backend was missing for the airline moderator dashboard and how to add it using the team's
+upload code.
+How the output was used:
+Found there was no route listing a moderator's own flights and no logo upload, so I added GET
+/api/flights/mine and POST /api/airlines/:id/logo (reusing UploadsService like hotels). Checking my
+Milestone 1 code showed two problems I fixed: nothing ever set a flight to Departed (added a job every
+5 minutes) and the cancellation-policy route was missing its @Roles check. Once a wrong file was pasted
+into airlines.service.ts; the build errors showed it and I fixed it. Verified the server started and both
+routes were mapped.
+
+Date: 2026-12-08
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: FLT-01, FLT-03, FLT-04, FLT-05, FLT-06, FLT-08, FLT-09, FLT-29, FLT-30
+Prompt:
+Asked for the airline moderator pages: profile with logo upload, baggage and cancellation policies, flights
+list, new flight form and the manage-flight page.
+How the output was used:
+Times are entered in each airport's local time and the backend errors are shown on the form. The manage
+page edits times, prices and seats, cancels the flight with ConfirmDialog, lists bookings and exports the
+passenger CSV. All pages use requireRole('airline_moderator') and Dynamic SSR. tsc, lint and build pass;
+the full browser test of the booking and moderator flow is planned before the deadline.
+================================================
+==================================================
+Person 3 (eyad el moataz) - Milestone 2 - FE-HTL-20 / HTL-23 My Hotel Bookings pages
+Date: 2026-12-08
+Tool: Claude (Anthropic)
+Prompt (summary): Asked for help building the traveler hotel reservations list (/bookings/hotels) and the reservation details page (/bookings/hotels/[id]) that reuse my CancelReservation and ReviewEditor components, and for the git steps to move them onto a clean branch from develop.
+How the output was used: I reviewed the pages, ran npm run build, npx tsc --noEmit and npm run lint, and tested list, details, cancel with refund preview and review on my local backend before committing.

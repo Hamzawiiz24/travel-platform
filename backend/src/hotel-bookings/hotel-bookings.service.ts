@@ -254,6 +254,41 @@ export class HotelBookingsService implements OnModuleInit, BookingProvider {
     return this.view(booking);
   }
 
+  // GET /api/hotel-bookings/:id (HTL-20, PAY-03, HTL-23): details + payment status, refunds,
+  // my review, and flags the frontend uses to show the Cancel / Write review buttons.
+  async findOneDetails(bookingId: string, user: UserDocument) {
+    const booking = await this.getOwnedBooking(bookingId, user._id);
+    await booking.populate('hotel', 'name cityId countryCode address checkInTime checkOutTime images');
+    const db = this.connection;
+    const [payment, refunds, review] = await Promise.all([
+      booking.payment
+        ? db.collection('payments').findOne(
+            { _id: booking.payment },
+            { projection: { amount: 1, currency: 1, status: 1, createdAt: 1 } },
+          )
+        : null,
+      db
+        .collection('refunds')
+        .find({ bookingType: 'hotel', bookingId: booking._id })
+        .project({ amount: 1, currency: 1, status: 1, reason: 1, createdAt: 1 })
+        .toArray(),
+      db
+        .collection('reviews')
+        .findOne({ booking: booking._id }, { projection: { rating: 1, comment: 1, createdAt: 1, updatedAt: 1 } }),
+    ]);
+    const S = HotelBookingStatus;
+    const today = todayUtc();
+    const stayFinished = booking.status === S.COMPLETED || (booking.status === S.CONFIRMED && booking.checkOut <= today);
+    return {
+      ...this.view(booking),
+      policySnapshot: booking.policySnapshot,
+      payment,
+      refunds,
+      review,
+      canCancel: booking.status === S.CONFIRMED && booking.checkIn > today,
+      canReview: stayFinished && !review,
+    };
+  }
   // ======================= cancellation + refund (HTL-21, PAY-03) =======================
 
   private computeRefund(booking: HotelBookingDocument) {
@@ -380,6 +415,8 @@ export class HotelBookingsService implements OnModuleInit, BookingProvider {
       bookingType: 'hotel',
       bookingId: booking._id,
       cancellationTiers: booking.policySnapshot.cancellationTiers,
+      // Same shape as flights, so P2's shared PolicyAcceptance shows the hotel tiers (PAY-02)
+      cancellationPolicy: { tiers: booking.policySnapshot.cancellationTiers },
       checkInTime: booking.policySnapshot.checkInTime,
       checkOutTime: booking.policySnapshot.checkOutTime,
       otherRules: booking.policySnapshot.otherRules,

@@ -20,12 +20,12 @@ export class UsersService {
     const flightBookings = await this.connection
       .collection('flightbookings')
       .find({ user: user._id, status: 'confirmed' })
-      .project({ outboundFlight: 1 })
+      .project({ 'outbound.flight': 1 })
       .toArray();
     if (flightBookings.length === 0) return false;
 
     const upcomingFlight = await this.connection.collection('flights').findOne({
-      _id: { $in: flightBookings.map((booking) => booking.outboundFlight) },
+      _id: { $in: flightBookings.map((booking) => booking.outbound?.flight) },
       departureTime: { $gt: now },
     });
     return !!upcomingFlight;

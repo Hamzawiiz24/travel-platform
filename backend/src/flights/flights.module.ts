@@ -6,7 +6,7 @@ import { FlightsController } from './flights.controller';
 import { AirlinesModule } from '../airlines/airlines.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { FlightBooking, FlightBookingSchema } from '../flight-bookings/schemas/flight-booking.schema';
-
+import { MyFlightsService } from './my-flights.service';
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -20,7 +20,7 @@ import { FlightBooking, FlightBookingSchema } from '../flight-bookings/schemas/f
     // Airport model comes from the @Global() ReferenceDataModule - no import needed
   ],
   controllers: [FlightsController],
-  providers: [FlightsService],
+   providers: [MyFlightsService, FlightsService],
   // Bookings need the Flight model; Person 4 needs FlightsService.search(dto)
   exports: [FlightsService, MongooseModule],
 })
