@@ -331,3 +331,31 @@ Date: 2026-12-08
 Tool: Claude (Anthropic)
 Prompt (summary): Asked for help building the traveler hotel reservations list (/bookings/hotels) and the reservation details page (/bookings/hotels/[id]) that reuse my CancelReservation and ReviewEditor components, and for the git steps to move them onto a clean branch from develop.
 How the output was used: I reviewed the pages, ran npm run build, npx tsc --noEmit and npm run lint, and tested list, details, cancel with refund preview and review on my local backend before committing.
+
+Date: 2026-12-09
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: BLG-01, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG-10, BLG-11, BLG-12, GEN-08, GEN-09
+Prompt:
+Asked for the blog and community pages: post editor (create, edit, delete, draft or publish, tags, up to 5
+images), the published post page with likes, comments and report, my posts, and the public author page.
+How the output was used:
+Reviewed and ran the pages against my local backend. The post page is ISR (revalidate 60), the listing and
+editors are Dynamic SSR, and likes, comments and reports are Client Components. A backend fix changed the
+notification links from /posts/:id to /blog/:id. tsc, lint and build pass; tested write, publish, like,
+comment and report in the browser.
+================================================
+Date: 2026-12-09
+Student: Jana Mostafa
+Tool: Claude
+Related Requirement: ITN-01 to ITN-26
+Prompt:
+Asked for the itinerary pages: my itineraries list, create form, read view with budget in another currency,
+editor (days with reorder, activities with images, budget entries, intercity transport costs, public or
+private, delete), public search, public detail with clone and report, and hotels and flights search from
+an itinerary.
+How the output was used:
+Read the itinerary API first and matched the field names. Public detail is ISR, everything private is
+Dynamic SSR with a client editor. Hotels reuse P3's HotelResultCard and flights reuse P2's FlightResultCard
+with dates taken from the itinerary days. Fixed two type errors found by tsc. tsc, lint and build pass.
+================================================
