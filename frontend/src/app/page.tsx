@@ -87,7 +87,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-sand">
+      <section className="bg-sand bg-cover bg-center" style={{ backgroundImage: "linear-gradient(rgba(246, 230, 214, 0.80), rgba(246, 230, 214, 0.92)), url(/images/hero.jpg)" }}>
         <div className="mx-auto max-w-6xl px-4 pb-28 pt-16 text-center md:px-6 md:pt-20">
           <h1 className="text-4xl font-extrabold tracking-tight text-ink md:text-6xl">
             Your entire journey,
