@@ -169,7 +169,7 @@ export class HotelsService {
 
   // POST /api/hotels/:id/images (GEN-08) - Multer already saved the file before we get here
   async addImage(id: string, file: Express.Multer.File, user: UserDocument) {
-    if (!file) throw new BadRequestException('No image file was sent (form field name: "image")');
+    if (!file) throw new BadRequestException('No image file was sent (form field name: "file")');
     let hotel: HotelDocument;
     try {
       hotel = await this.getOwnedHotel(id, user);
