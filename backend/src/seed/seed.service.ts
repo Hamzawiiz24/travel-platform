@@ -79,8 +79,16 @@ export class SeedService implements OnApplicationBootstrap {
       (await this.cityModel.find().select('cityId')).map((c) => [c.cityId, c._id]),
     );
 
+    // The official Airports/Attractions files sometimes spell the city id with a capital
+    // letter (e.g. LXR -> "Luxor" while the city id is "luxor"): match ignoring case and
+    // always store the official city id from Cities.csv.
+    const cityKeyByLower = new Map<string, string>([...cityIds.keys()].map((k) => [k.toLowerCase(), k]));
+    const canonicalCity = (id: string) => cityKeyByLower.get(id.trim().toLowerCase()) ?? id;
+
     // 3. Airports (iata_code, name, city_id, country_code, time_zone)
-    const airports = this.readCsv('Airports.csv').filter(
+    const airports = this.readCsv('Airports.csv')
+      .map((a): Record<string, string> => ({ ...a, city_id: canonicalCity(a.city_id) }))
+      .filter(
       (a) =>
         this.knownOrWarn(cityIds, a.city_id, `airport ${a.iata_code}`) &&
         this.knownOrWarn(countryIds, a.country_code.toUpperCase(), `airport ${a.iata_code}`) &&
@@ -108,7 +116,9 @@ export class SeedService implements OnApplicationBootstrap {
     }
 
     // 4. Attractions (attraction_id, name, city_id)
-    const attractions = this.readCsv('Attractions.csv').filter((a) =>
+    const attractions = this.readCsv('Attractions.csv')
+      .map((a): Record<string, string> => ({ ...a, city_id: canonicalCity(a.city_id) }))
+      .filter((a) =>
       this.knownOrWarn(cityIds, a.city_id, `attraction ${a.attraction_id}`),
     );
     if (attractions.length > 0) {
@@ -129,9 +139,11 @@ export class SeedService implements OnApplicationBootstrap {
     );
   }
 
+  // Accepts "Countries.csv" or the name the Google Sheet export gives ("Mock Data - Countries.csv.csv")
   private readCsv(fileName: string): Record<string, string>[] {
-    const filePath = join(process.cwd(), 'seed-data', fileName);
-    if (!existsSync(filePath)) {
+    const candidates = [fileName, `Mock Data - ${fileName}.csv`].map((name) => join(process.cwd(), 'seed-data', name));
+    const filePath = candidates.find((path) => existsSync(path));
+    if (!filePath) {
       this.logger.warn(`${fileName} not found in backend/seed-data - skipping`);
       return [];
     }

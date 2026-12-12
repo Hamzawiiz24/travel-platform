@@ -186,7 +186,7 @@ function CabinRow({
         </p>
       </div>
       <label className={labelClass}>
-        Price per seat ($)
+        Price per seat (EGP)
         <input type="number" min={0} step="0.01" disabled={!editable} className={inputClass} value={price} onChange={(e) => setPrice(e.target.value)} />
       </label>
       <label className={labelClass}>

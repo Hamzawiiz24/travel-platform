@@ -105,7 +105,7 @@ export function PoliciesForm({ airline }: { airline: Airline }) {
       <form onSubmit={saveBaggage} noValidate className={card}>
         <h2 className="font-serif text-xl text-ink">Extra baggage</h2>
         <label className={labelClass}>
-          Price per extra bag ($)
+          Price per extra bag (EGP)
           <input type="number" min={0} step="0.01" className={inputClass} value={price} onChange={(e) => setPrice(e.target.value)} />
         </label>
         <label className={labelClass}>
