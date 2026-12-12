@@ -15,7 +15,7 @@ const AssignedProviderSchema = SchemaFactory.createForClass(AssignedProvider);
 
 @Schema({ _id: false })
 export class UserPreferences {
-  @Prop({ default: 'USD' })
+  @Prop({ default: 'EGP' })
   currency!: string;
 
   @Prop({ default: 'en' })

@@ -1,4 +1,4 @@
-﻿import { HttpService } from '@nestjs/axios';
+import { HttpService } from '@nestjs/axios';
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
@@ -59,7 +59,8 @@ export class FxService {
    */
   async getRates(): Promise<RatesSnapshot> {
     const cached = await this.rateModel.findOne({ base: BASE });
-    if (cached && this.sameUtcDay(cached.fetchedAt, new Date())) {
+    // FX_SIMULATE_FAILURE=true (backend/.env) forces a call to the API that fails, to demo the error handling
+    if (cached && !this.simulateFailure() && this.sameUtcDay(cached.fetchedAt, new Date())) {
       return this.toSnapshot(cached, false);
     }
 
@@ -108,7 +109,12 @@ export class FxService {
     };
   }
 
+  private simulateFailure(): boolean {
+    return this.config.get<string>('FX_SIMULATE_FAILURE') === 'true';
+  }
+
   private async fetchFromApi(): Promise<{ rates: Record<string, number>; rateDate: Date }> {
+    if (this.simulateFailure()) throw new Error('Simulated FXRatesAPI failure (FX_SIMULATE_FAILURE=true)');
     const apiKey = this.config.get<string>('FXRATES_API_KEY');
     const response = await firstValueFrom(
       this.http.get<FxApiResponse>(API_URL, {

@@ -1,6 +1,6 @@
 // Formatting helpers shared by all pages.
 
-export function formatMoney(amount: number | null | undefined, currency = 'USD'): string {
+export function formatMoney(amount: number | null | undefined, currency = 'EGP'): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return '-';
   try {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);

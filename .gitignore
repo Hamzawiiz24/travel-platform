@@ -4,3 +4,5 @@ coverage/
 .env
 backend/uploads/
 *.tsbuildinfo
+eval-test-files/
+backend/evaluation-output/

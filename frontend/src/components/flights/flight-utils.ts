@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/format';
 // Types matching the backend FlightsService.toView() / search() responses, plus small formatters.
 
 export interface FlightPoint {
@@ -63,9 +64,9 @@ export function durationLabel(minutes: number): string {
   return `${h}h ${m.toString().padStart(2, '0')}m`;
 }
 
-// Platform currency is USD
+// Platform currency is EGP (the old name "usd" is kept so the pages do not change)
 export function usd(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+  return formatMoney(amount, 'EGP');
 }
 
 const CABIN_LABELS: Record<string, string> = {

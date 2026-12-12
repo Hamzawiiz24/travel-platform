@@ -10,6 +10,15 @@ import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/format';
 import type { AppNotification } from '@/lib/types';
 
+// The backend stores API-style links; map them to the real frontend pages
+function pageLink(link: string): string {
+  return link
+    .replace(/^\/flight-bookings\//, '/bookings/flights/')
+    .replace(/^\/hotel-bookings\//, '/bookings/hotels/')
+    .replace(/^\/posts\//, '/blog/')
+    .replace(/^\/hotels\/[^/]+\/reservations$/, '/moderator/hotel/reservations');
+}
+
 // Client part of /notifications: mark one / mark all as read without reloading the page
 export function NotificationsList({ initialItems }: { initialItems: AppNotification[] }) {
   const [items, setItems] = useState(initialItems);
@@ -81,7 +90,7 @@ export function NotificationsList({ initialItems }: { initialItems: AppNotificat
               <div className="mt-2 flex flex-wrap gap-4 text-sm">
                 {n.link && (
                   <Link
-                    href={n.link}
+                    href={pageLink(n.link)}
                     onClick={() => {
                       if (!n.read) void markRead(n._id);
                     }}

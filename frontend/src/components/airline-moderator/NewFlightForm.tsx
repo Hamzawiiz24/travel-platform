@@ -141,7 +141,7 @@ export function NewFlightForm() {
                 <input type="number" min={1} disabled={!row.enabled} className={inputClass} value={row.totalSeats} onChange={(e) => updateCabin(c.value, { totalSeats: e.target.value })} />
               </label>
               <label className={labelClass}>
-                Price per seat ($)
+                Price per seat (EGP)
                 <input type="number" min={0} step="0.01" disabled={!row.enabled} className={inputClass} value={row.price} onChange={(e) => updateCabin(c.value, { price: e.target.value })} />
               </label>
               <label className={labelClass}>

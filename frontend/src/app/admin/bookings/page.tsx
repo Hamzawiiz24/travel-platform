@@ -89,7 +89,7 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                   <p className="text-xs text-muted">{b.user?.email}</p>
                 </Td>
                 <Td>{details(b)}</Td>
-                <Td>{formatMoney(b.totalPrice, b.currency ?? 'USD')}</Td>
+                <Td>{formatMoney(b.totalPrice, b.currency ?? 'EGP')}</Td>
                 <Td>
                   <StatusBadge status={b.status} />
                 </Td>

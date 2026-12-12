@@ -128,7 +128,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
               )}
               <div className="grid grid-cols-2 gap-2">
                 <label className="flex flex-col gap-1 text-xs text-muted">
-                  Min price ($)
+                  Min price (EGP)
                   <input
                     name="minPrice"
                     type="number"
@@ -138,7 +138,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
                   />
                 </label>
                 <label className="flex flex-col gap-1 text-xs text-muted">
-                  Max price ($)
+                  Max price (EGP)
                   <input
                     name="maxPrice"
                     type="number"
